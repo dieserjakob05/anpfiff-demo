@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anpfiff – Sport in deiner Nähe</title>
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);
+  --bg:#f3f6f1;--surface:#fff;--ink:#14261c;--muted:#5b6b61;--line:#d6dfd8;--accent:#0f6b3a;--accent-ink:#fff;--chip:#e4efe7;--chip-ink:#0f4a2a;--mine:#d3ebdc;--err:#b3261e;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a14;--surface:#16251c;--ink:#e8f1ea;--muted:#9db0a3;--line:#2a3d31;--accent:#4fcf8a;--accent-ink:#06210f;--chip:#1d3326;--chip-ink:#a9e7c5;--mine:#21412e;--err:#ff9d94;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a14;--surface:#16251c;--ink:#e8f1ea;--muted:#9db0a3;--line:#2a3d31;--accent:#4fcf8a;--accent-ink:#06210f;--chip:#1d3326;--chip-ink:#a9e7c5;--mine:#21412e;--err:#ff9d94;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px calc(110px + env(safe-area-inset-bottom,0px))}
+.logo{font:700 22px/1 Georgia,"Times New Roman",serif;padding:20px 0 4px}.logo span{color:var(--accent)}
+h1{font:700 clamp(28px,6vw,42px)/1.1 Georgia,serif;margin:22px 0 10px;max-width:18ch}
+h2{font:700 24px/1.2 Georgia,serif;margin:22px 0 6px}
+.lead{color:var(--muted);margin:0 0 22px}
+.view[hidden]{display:none}
+form,.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 18px}.full{grid-column:1/-1}
+label,.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+select,input[type=text],input[type=number],input[type=email],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
+select:disabled{opacity:.55}
+:is(select,input,textarea,button):focus-visible,.seg input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg label{margin:0;font-weight:500}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:inline-block;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px}
+.seg input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.hint{font-size:13px;color:var(--muted);margin-top:5px}.err{color:var(--err);font-size:14px;margin-top:5px}
+.btn{font:700 16px/1 inherit;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:14px 20px;cursor:pointer}
+.btn.full{width:100%}.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent);font-size:14px;padding:9px 13px}
+.link{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;padding:4px 0;text-decoration:underline}
+.bar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:12px;display:grid;grid-template-columns:1fr auto;gap:6px 16px}
+.card h3{margin:0;font-size:18px}.dist{font-weight:700;color:var(--accent);white-space:nowrap}
+.meta{color:var(--muted);font-size:14px;grid-column:1/-1}
+.tags{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.tag{background:var(--chip);color:var(--chip-ink);border-radius:6px;padding:3px 9px;font-size:13px}
+.contact{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;margin-top:4px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:22px;margin-top:12px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:20px}
+.room{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px;display:block}
+.room:hover{border-color:var(--accent)}.room b{font-size:17px}.room small{display:block;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msgs{display:flex;flex-direction:column;gap:10px;margin:14px 0;min-height:200px;max-height:48vh;overflow-y:auto;padding:4px}
+.msg{max-width:82%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 13px}
+.msg.me{align-self:flex-end;background:var(--mine);border-color:transparent}
+.msg small{display:block;color:var(--muted);font-size:12px}.msg p{margin:2px 0 0;overflow-wrap:anywhere}
+.send{display:flex;gap:8px}.send input{flex:1}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 28px Georgia,serif;margin-bottom:14px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:8px;z-index:5}
+.tabs button{flex:1;max-width:200px;background:none;border:0;border-radius:10px;color:var(--muted);font:600 13px/1.2 inherit;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button[aria-current="page"]{color:var(--accent);background:var(--chip)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:6}
+#toast.on{opacity:1}
+.subtabs{display:flex;gap:6px;margin:14px 0 8px;background:var(--chip);padding:4px;border-radius:12px}
+.subtabs button{flex:1;font:600 15px/1 inherit;border:0;border-radius:9px;padding:12px 8px;background:transparent;color:var(--chip-ink);cursor:pointer}
+.subtabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.subtabs button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+details.panel{margin-top:12px}details summary{cursor:pointer;font-weight:700;color:var(--accent)}details form{margin-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;grid-column:1/-1;align-items:center;margin-top:4px}.resp{font-size:13px;color:var(--muted)}
+.sub{font:700 20px/1.2 Georgia,serif;margin:26px 0 4px}
+label.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin-top:12px}label.chk input{width:auto}
+.club{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden}
+.club-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 18px 2px}
+.club-h h3{margin:0;font-size:18px}
+.club-m{padding:0 18px;color:var(--muted);font-size:14px}
+.club-t{display:flex;gap:6px;flex-wrap:wrap;padding:10px 18px 14px}
+.tag.good{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.more summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-top:1px solid var(--line);font-size:14px}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.more[open] summary::after{transform:rotate(-135deg)}
+.more summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.facts{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:10px 16px;margin:0;padding:6px 18px 14px;font-size:14px}
+.facts dt{color:var(--muted)}.facts dd{margin:0;overflow-wrap:anywhere}
+.club-a{padding:0 18px 18px}
+@media (prefers-reduced-motion:reduce){.more summary::after{transition:none}}
+.chips{display:flex;gap:8px;margin:12px 0 2px}
+.chip{font:600 14px/1 inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip:focus-visible,.fab:focus-visible,.x:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fab{position:fixed;right:max(20px,calc(50% - 340px));bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:15px 22px;font:700 15px/1 inherit;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;z-index:4}
+.rls{grid-column:1/-1;margin-top:2px}
+.rl{font-size:14px;padding:7px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.safe{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:8px}
+.card.done{opacity:.6}
+.card.click{cursor:pointer}
+.chatc{display:flex;align-items:center;justify-content:space-between;gap:12px}.chatc h3{margin:0}.card.click:hover{border-color:var(--accent)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:20px;width:min(480px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.dlg-h h3{margin:0;font:700 20px Georgia,serif}
+.x{background:none;border:0;color:var(--muted);font-size:28px;line-height:1;cursor:pointer;padding:2px 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font:600 14px/1.25 inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 8px;cursor:pointer}
+.tile .ico{font-size:28px;line-height:1}
+.tile:hover{border-color:var(--accent)}
+.tile[aria-pressed="true"]{background:var(--chip);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrapchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.wrapchips[hidden]{display:none}
+.step+.step{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+.step-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}.step-h h3{margin:0;font-size:16px}
+.num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 14px/1 inherit}
+.sum{font-size:14px;color:var(--muted);margin:18px 0 14px;padding:10px 12px;background:var(--bg);border-radius:8px}.sum b{color:var(--ink)}
+.phead{display:flex;align-items:center;gap:14px;margin-top:20px}.phead .avatar{margin:0}
+.psec{margin-top:16px}
+.ovh{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 4px}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.prr{display:flex;align-items:center;gap:10px;flex:none}
+.gl{font-size:13px;color:var(--muted);margin:12px 0 6px}
+.lvrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}.lvrow select{width:auto;min-width:150px}
+.foryou{margin-bottom:14px}
+.heart{background:none;border:0;font-size:22px;line-height:1;color:var(--accent);cursor:pointer;padding:2px 6px;border-radius:8px}
+.heart:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.club-r{display:flex;align-items:center;gap:4px}
+button:disabled{opacity:.6;cursor:default}
+.card{padding:18px;border-radius:16px;margin-top:12px;gap:4px 12px;border-color:var(--line)}
+.card h3{font-size:17px;line-height:1.3}
+.card .cp{grid-column:1/-1;margin:4px 0 0;font-size:15px;line-height:1.45}
+.card .row{margin-top:10px}
+.card .resp{font-size:13px;color:var(--muted)}
+.chips{margin:12px 0 2px}
+.info{padding:12px 18px;border-top:1px solid var(--line);font-size:14px}
+.ih{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.ipills{display:flex;flex-wrap:wrap;gap:6px}
+.ipill{background:var(--chip);color:var(--chip-ink);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600}
+.info a{color:var(--accent);overflow-wrap:anywhere}.info div+div{margin-top:4px}
+.muted{color:var(--muted)}
+.club-a{padding-top:14px;border-top:1px solid var(--line)}
+.facts a{color:var(--accent)}
+.neucard{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:18px;border:2px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;font-size:16px;font-weight:400}
+.neucard:has(.sr:checked){border-color:var(--accent);background:var(--chip)}
+.sr{position:absolute;opacity:0;pointer-events:none}
+.nc-ico{font-size:36px;line-height:1}
+.nc-txt{flex:1;display:flex;flex-direction:column;gap:3px}.nc-txt b{font-size:19px}.nc-txt small{font-size:14px;color:var(--muted);font-weight:400;line-height:1.4}
+.nc-sw{flex:none;position:relative;width:54px;height:32px;border-radius:999px;background:var(--line);transition:background .2s}
+.nc-sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sr:checked~.nc-sw{background:var(--accent)}.sr:checked~.nc-sw::after{transform:translateX(22px)}
+.sr:focus-visible~.nc-sw{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.nc-sw,.nc-sw::after{transition:none}}a.btn{display:inline-block;text-decoration:none;text-align:center}
+.who{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline}
+.who:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.uhead{display:flex;align-items:center;gap:14px;margin:6px 0 18px}.uhead .avatar{margin:0}
+.uname{font:700 22px Georgia,serif}
+.uact{display:flex;gap:10px;flex-wrap:wrap}
+.btn.sm{font-size:14px;padding:10px 16px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}.card{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="logo">Anpfiff<span>.</span></div>
+
+<!-- HOME -->
+<section class="view" id="v-home">
+  <h1>Finde den Sport, der zu dir passt.</h1>
+  <p class="lead">Wähle eine Sportart und deinen Ort. Wir zeigen dir Vereine und Angebote in deiner Nähe, auch für den Einstieg ohne Vorkenntnisse.</p>
+  <form id="suche" novalidate>
+    <section class="step"><div class="step-h"><span class="num" aria-hidden="true">1</span><h3>Was möchtest du ausprobieren?</h3></div>
+      <div class="grid">
+        <div><label for="cat">Sportbereich</label><select id="cat"></select></div>
+        <div><label for="sport">Sportart</label><select id="sport" disabled></select></div>
+      </div></section>
+    <section class="step"><div class="step-h"><span class="num" aria-hidden="true">2</span><h3>Wo suchst du?</h3></div>
+      <div class="grid">
+        <div>
+          <label for="plz">Postleitzahl</label>
+          <input id="plz" type="text" inputmode="numeric" maxlength="5" placeholder="z. B. 30159" autocomplete="postal-code">
+          <div class="err" id="plzErr" role="alert"></div>
+        </div>
+        <div><label for="radius">Entfernung</label>
+          <select id="radius"><option value="3">bis 3 km</option><option value="5" selected>bis 5 km</option><option value="10">bis 10 km</option><option value="25">bis 25 km</option></select></div>
+      </div></section>
+    <section class="step"><div class="step-h"><span class="num" aria-hidden="true">3</span><h3>Für wen?</h3></div>
+      <div class="grid">
+        <div><label for="level">Niveau</label><select id="level"><option value="">Egal</option><option>Anfänger</option><option>Fortgeschritten</option><option>Wettkampf</option></select></div>
+        <div><label for="age">Dein Alter</label><input id="age" type="number" min="3" max="99" placeholder="z. B. 24"><div class="hint">Leer lassen für alle Altersgruppen.</div></div>
+      </div></section>
+    <div class="sum" id="sum" aria-live="polite"></div>
+    <button class="btn full" type="submit">Angebote finden</button>
+  </form>
+  <section id="results" aria-live="polite" hidden></section>
+  <p class="note">Vereinsangaben stammen von den Webseiten der Vereine (Stand: 29.11.2026), bitte vor dem Besuch beim Verein bestätigen. Entfernungen sind Näherungswerte.</p>
+</section>
+
+<!-- FORUM -->
+<section class="view" id="v-forum" hidden>
+  <div id="f-list">
+    <h2>Forum</h2>
+    <div class="subtabs" role="tablist" aria-label="Forum-Bereiche">
+      <button type="button" role="tab" data-p="calls" aria-selected="true">Chats</button>
+      <button type="button" role="tab" data-p="auf" aria-selected="false">Aufrufe</button>
+    </div>
+    <p class="lead" id="fLead" style="margin:10px 0 0"></p>
+    <div class="chips" role="group" aria-label="Filter">
+      <button type="button" class="chip" data-f="all" aria-pressed="true">Alle</button>
+      <button type="button" class="chip" data-f="beg" aria-pressed="false">Anfänger</button>
+      <button type="button" class="chip" data-f="mine" aria-pressed="false">Meine</button>
+    </div>
+    <div id="fItems"></div>
+    <button class="fab" id="fab" type="button"></button>
+  </div>
+  <div id="f-chat" hidden>
+    <div style="margin-top:20px"><button class="link" id="back" type="button">‹ Zurück</button></div>
+    <h2 id="chatTitle" style="margin-top:6px"></h2>
+    <div class="hint" id="chatSub"></div>
+    <div class="msgs" id="msgs" tabindex="0" aria-label="Nachrichten"></div>
+    <form class="send" id="sendForm"><input id="msgIn" type="text" maxlength="300" placeholder="Nachricht schreiben" aria-label="Nachricht"><button class="btn" type="submit">Senden</button></form>
+    <div id="joinBar" class="panel" hidden style="display:none;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>Tritt der Gruppe bei, um mitzuschreiben.</span><button class="btn" id="joinBtn" type="button">Beitreten</button></div>
+  </div>
+</section>
+
+<dialog id="dlgCall" aria-labelledby="dcT">
+  <div class="dlg-h"><h3 id="dcT">Chat eröffnen</h3><button class="x" type="button" data-close aria-label="Schließen">×</button></div>
+  <form id="newCall" novalidate>
+    <label for="cT">Name des Chats</label><input id="cT" type="text" maxlength="40">
+    <label for="cA" style="margin-top:12px">Thema</label><select id="cA"></select>
+    <label for="cF" style="margin-top:12px">Erste Nachricht (optional)</label><input id="cF" type="text" maxlength="200">
+    <label class="chk"><input id="cB" type="checkbox" checked> Für Anfänger geeignet</label>
+    <div class="err" id="cErr" role="alert"></div>
+    <button class="btn full" type="submit" style="margin-top:14px">Chat eröffnen</button>
+  </form>
+</dialog>
+
+<dialog id="dlgAuf" aria-labelledby="daT">
+  <div class="dlg-h"><h3 id="daT">Aufruf erstellen</h3><button class="x" type="button" data-close aria-label="Schließen">×</button></div>
+  <form id="newAuf" novalidate>
+    <label for="aT">Titel</label><input id="aT" type="text" maxlength="60">
+    <label for="aS" style="margin-top:12px">Sportart</label><select id="aS"></select>
+    <details style="margin-top:12px"><summary>Mehr Angaben</summary>
+      <label for="aO" style="margin-top:12px">Ort</label><input id="aO" type="text" maxlength="30">
+      <label for="aW" style="margin-top:12px">Wann</label><input id="aW" type="text" maxlength="30">
+      <label for="aP" style="margin-top:12px">Gesuchte Personen</label><input id="aP" type="number" min="1" max="20">
+      <label for="aL" style="margin-top:12px">Niveau</label><select id="aL"><option>Anfänger</option><option>Gemischt</option><option>Fortgeschritten</option></select>
+      <label for="aD" style="margin-top:12px">Beschreibung</label><textarea id="aD" rows="3" maxlength="250"></textarea>
+    </details>
+    <div class="err" id="aErr" role="alert"></div>
+    <button class="btn full" type="submit" style="margin-top:14px">Aufruf veröffentlichen</button>
+  </form>
+</dialog>
+
+<!-- PROFIL -->
+<section class="view" id="v-profil" hidden>
+  <h2>Profil</h2>
+  <div class="subtabs" role="tablist" aria-label="Profil-Bereiche"><button type="button" role="tab" data-pp="me" aria-selected="true">Mein Profil</button><button type="button" role="tab" data-pp="fr" aria-selected="false">Freunde</button></div>
+  <div id="pp-me">
+  <p class="lead">Dein Name erscheint im Forum. Das Alter füllt die Suche automatisch aus.</p>
+  <form class="panel" id="profForm" novalidate>
+    <div class="avatar" id="avatar" aria-hidden="true">?</div>
+    <label for="pName">Name</label><input id="pName" type="text" maxlength="40" autocomplete="name">
+    <label for="pAge" style="margin-top:12px">Alter</label><input id="pAge" type="number" min="3" max="99">
+    <label for="pMail" style="margin-top:12px">E-Mail</label><input id="pMail" type="email" autocomplete="email">
+    <label class="neucard" for="pNeu"><input id="pNeu" type="checkbox" class="sr"><span class="nc-ico" aria-hidden="true">👋</span><span class="nc-txt"><b>Ich bin neu</b><small>Ich fange gern gemeinsam an. Andere sehen das bei deinen Nachrichten im Chat als „neu dabei“.</small></span><span class="nc-sw" aria-hidden="true"></span></label>
+    <div class="err" id="profErr" role="alert"></div>
+    <button class="btn full" type="submit" style="margin-top:16px">Profil speichern</button>
+  </form>
+  </div>
+  <div id="pp-fr" hidden>
+    <p class="lead">Deine Freunde und Nachrichten. Neue Kontakte findest du im Forum: Tippe dort auf einen Namen.</p>
+    <div id="frList"></div>
+    <div id="dm" hidden>
+      <div style="margin-top:8px"><button class="link" id="dmBack" type="button">‹ Zurück</button></div>
+      <h2 style="margin-top:6px"><button type="button" class="who" id="dmTitle" style="font:inherit"></button></h2>
+      <div class="msgs" id="dmMsgs" tabindex="0" aria-label="Nachrichten"></div>
+      <form class="send" id="dmForm"><input id="dmIn" type="text" maxlength="300" placeholder="Nachricht schreiben" aria-label="Nachricht"><button class="btn" type="submit">Senden</button></form>
+      <div class="hint">Demo: Antworten anderer Personen gibt es erst mit einem Backend.</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<dialog id="dlgUser" aria-labelledby="uN">
+  <div class="dlg-h"><h3>Profil</h3><button class="x" type="button" data-close aria-label="Schließen">×</button></div>
+  <div class="uhead"><div class="avatar" id="uAv" aria-hidden="true">?</div><div><div class="uname" id="uN"></div><div class="hint" id="uA" style="margin:0"></div></div></div>
+  <div class="uact" id="uAct"></div>
+</dialog>
+
+<nav class="tabs" aria-label="Hauptmenü">
+  <button data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</button>
+  <button data-v="forum"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Forum</button>
+  <button data-v="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
+</nav>
+<div id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* Navigation */
+function show(v){
+  if(!["home","forum","profil"].includes(v))v="home";
+  document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);
+  
+  document.querySelectorAll(".tabs button").forEach(b=>{if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  scrollTo(0,0);
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+
+/* Profil */
+let prof={name:"",age:"",mail:"",neu:false};
+try{prof=Object.assign(prof,JSON.parse(localStorage.getItem("anpfiff-profil")||"{}"))}catch(e){}
+function fillProf(){$("pName").value=prof.name;$("pAge").value=prof.age;$("pMail").value=prof.mail;$("pNeu").checked=!!prof.neu;$("avatar").textContent=(prof.name||"?").trim().charAt(0).toUpperCase()||"?";if(prof.age&&!$("age").value)$("age").value=prof.age;sum()}
+$("profForm").onsubmit=e=>{e.preventDefault();
+  const n=$("pName").value.trim(),a=$("pAge").value,m=$("pMail").value.trim(),er=$("profErr");er.textContent="";
+  if(!n){er.textContent="Bitte gib deinen Namen ein.";return}
+  if(a&&(a<3||a>99)){er.textContent="Bitte gib ein Alter zwischen 3 und 99 ein.";return}
+  if(m&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){er.textContent="Bitte gib eine gültige E-Mail-Adresse ein.";return}
+  prof={...prof,name:n,age:a,mail:m,neu:$("pNeu").checked};try{localStorage.setItem("anpfiff-profil",JSON.stringify(prof))}catch(x){}
+  $("age").value=a||$("age").value;fillProf();toast("Profil gespeichert.")};
+
+/* Sport-Auswahl */
+const CATS={"Ballsport":["Fußball","Handball","Basketball","Volleyball"],"Rückschlagsport":["Tennis","Padel","Badminton","Tischtennis"],"Kampfsport":["Judo","Karate","Boxen"],"Wassersport":["Schwimmen","Rudern"],"Laufen & Leichtathletik":["Laufen","Leichtathletik"]};
+$("cat").innerHTML='<option value="">Alle Bereiche</option>'+Object.keys(CATS).map(c=>`<option>${esc(c)}</option>`).join("");
+$("sport").innerHTML='<option value="">Erst Bereich wählen</option>';
+$("cat").onchange=()=>{const c=$("cat").value,s=$("sport");
+  if(!c){s.innerHTML='<option value="">Erst Bereich wählen</option>';s.disabled=true;return}
+  s.innerHTML=`<option value="">Alles in ${esc(c)}</option>`+CATS[c].map(x=>`<option>${x}</option>`).join("");s.disabled=false};
+function sum(){const sp=$("sport").value||$("cat").value||"alle Sportarten",p=$("plz").value.trim(),lv=$("level").value,ag=$("age").value;
+  $("sum").innerHTML=`Du suchst <b>${esc(sp)}</b> rund um <b>${esc(p||"deine PLZ")}</b>, <b>${esc($("radius").selectedOptions[0].text)}</b>${lv?`, Niveau <b>${esc(lv)}</b>`:""}${ag?`, Alter <b>${esc(ag)}</b>`:""}.`}
+$("suche").addEventListener("input",sum);$("suche").addEventListener("change",sum);
+
+/* Suche */
+const PLZ={30159:[52.3715,9.737],30161:[52.3845,9.744],30163:[52.393,9.733],30165:[52.405,9.728],30167:[52.389,9.715],30169:[52.363,9.75],30171:[52.366,9.758],30173:[52.37,9.77],30175:[52.38,9.76],30177:[52.4,9.77],30179:[52.43,9.77],30449:[52.364,9.705],30451:[52.366,9.69],30453:[52.355,9.68],30519:[52.35,9.76],30559:[52.33,9.8],30625:[52.39,9.8],30655:[52.41,9.82],30853:[52.44,9.73],31275:[52.37,9.98]};
+const CLUBS=[
+{n:"Judo-Jiu-Jitsu-Vereinigung Hannover (JVH)",s:"Judo",plz:"30161",ort:"Hannover",adr:"Training in der Grundschule Am Welfenplatz, 30161 Hannover",
+ fee:"Erwachsene 18 € pro Monat · Kinder, Jugendliche, Azubis und Studierende 15 € pro Monat · Familien 28 € pro Monat · einmalige Aufnahmegebühr 25 € · jährliche Sichtmarke Judo 24 € (Erwachsene) bzw. 15 € (unter 18)",
+ train:["Di 17:30–19:00 Jugend (Ü9)","Di 19:00–19:30 Mixed","Di 19:30–21:30 Erwachsene","Do 17:30–19:00 Jugend (Ü9)","Fr 17:00–18:30 Kids (Ü6)","Fr 18:30–19:00 Mixed","Fr 19:00–20:30 Erwachsene"],
+ probe:"Kostenlos",free:true,tel:"0511 1646011 (Übungsleiter Judo)",web:"https://www.jvhannover.de/ueber-uns",src:"https://www.jvhannover.de/service/trainingszeiten"},
+{n:"Judo-Team Hannover",s:"Judo",plz:"30655",ort:"Hannover",adr:"Leo-Sympher-Promenade 18, 30655 Hannover (laut Vereinsverzeichnis)",
+ train:["Mo 16:30–18:00 Nachwuchs (U10/U12/U15)","Mo 19:45–21:15 Judo-Fitness","Mi 16:30–18:00 Judo-Kids","Mi 16:30–18:00 Nachwuchs (U12/U15)","Fr 16:00–17:00 Judo-Minis","Fr 17:00–18:30 Judo-Kids","Fr 17:00–18:30 Nachwuchs (U12)","Fr 18:00–19:30 U15/U18/Erwachsene"],
+ probe:"Bis zu vier Schnuppertrainings",web:"https://www.judo-team-hannover.de/judo/",src:"https://www.judo-team-hannover.de/judo/"},
+{n:"Karate-Club Hannover e.V.",s:"Karate",plz:"30625",ort:"Hannover",adr:"Nackenberger Straße 4 (Kleefeld), 30625 Hannover",a0:5,
+ fee:"Moderate Monatsbeiträge, keine langfristige Vertragsbindung",note:"Stilrichtung Shotokan",
+ train:["Mo 18:00–19:30 Kinder","Mo 19:30–21:00 Erwachsene","Mi 16:30–17:30 Kinder 5–9 Jahre","Mi 17:30–19:00 Kinder ab 9 Jahre","Mi 19:00–20:30 Jugendliche und Erwachsene","Do 18:30–20:00 Jugendliche und Erwachsene","Fr 19:00–20:30 Jugendliche und Erwachsene","Di 16:30–18:00 Kids und Jugendliche (Paracelsusweg 10b)"],
+ probe:"Kostenlos, mehrfach möglich (Angabe für Kinder)",free:true,web:"https://www.karateclubhannover.de/karate",src:"https://www.karateclubhannover.de/trainingszeiten"},
+{n:"Mirai-Do (Karate-Schule)",s:"Karate",plz:"30519",ort:"Hannover",adr:"Thurnithistraße 8, 30519 Hannover",a0:3,
+ note:"Kurse für Minitiger (3–5 Jahre), Jungtiger (6–8), Juniortiger (12–18), Leistungskurs und Erwachsene",
+ train:["Mo 15:00–19:30","Di 15:00–20:30","Mi 15:00–19:30","Do 15:00–20:30","Fr 15:00–19:30","Sa nach Absprache"],
+ mit:"Sportkleidung, Handtuch, Trinkflasche",probe:"Kostenlos",free:true,tel:"+49 179 6176459",mail:"info@mirai-do.de",web:"https://www.mirai-do.de/karate",src:"https://www.mirai-do.de/kurse-trainingszeiten"},
+{n:"RSG Hannover – Abteilung Karate",s:"Karate",plz:"30655",ort:"Hannover",adr:"Sporthalle der Gottfried-Keller-Schule, Gottfried-Keller-Str. 11, 30655 Hannover",
+ note:"Stilrichtung Shotokan · Vereinsadresse: Karl-Thiele-Weg 17, 30169 Hannover",train:["Fr 18:00–20:00"],web:"https://rsghannover.de/karate",src:"https://rsghannover.de/karate"},
+{n:"Box Club Hannover Kleefeld e.V.",s:"Boxen",plz:"30853",ort:"Langenhagen",adr:"Walsroder Str. 141, 30853 Langenhagen (laut Vereinsverzeichnis)",
+ fee:"Einmalige Aufnahmegebühr 10 €. Beiträge werden vierteljährlich gezahlt, die Höhe bitte beim Verein erfragen.",
+ note:"Für den Beitritt ist ein ärztliches Attest zur Boxsporttauglichkeit nötig.",
+ probe:"Kostenlos. Findet in der ersten Woche nach den Schulferien statt, Anmeldung vorab per E-Mail. Laut Webseite ist der Verein derzeit ausgelastet.",free:true,mail:"peier@boxen-hannover.de",web:"https://www.boxen-hannover.de/",src:"https://www.boxen-hannover.de/"},
+{n:"Tatami Art Dojo e.V.",s:"Boxen",plz:"30177",ort:"Hannover",adr:"Kothöferdamm 3, 30177 Hannover",lv:["Anfänger","Fortgeschritten"],a0:15,
+ train:["Mo 19:30–20:30","Mi 19:30–20:45","Fr 19:15–20:15"],mit:"Bequeme Sportkleidung",leih:"Leihmaterial (z. B. Boxhandschuhe) vorhanden",
+ probe:"Kostenloses Probetraining, Anmeldung über die Webseite",free:true,web:"https://tatamiart.de/probetraining",src:"https://tatamiart.de/boxen"},
+{n:"PSH Bult (Postsportverein Hannover) – Fußball",s:"Fußball",plz:"30173",ort:"Hannover",adr:"Bischofsholer Damm 121, 30173 Hannover",lv:["Anfänger","Fortgeschritten"],
+ note:"Freizeit-Fußball für alle, die in der Freizeit kicken möchten. Dazu Damen- und Herrenfußball und eine Herren-Ü50-Mannschaft.",
+ train:["Mo abends: Freizeit-Fußball","Herren Ü50: wöchentlich auf der Anlage an der Bult"],probe:"Probetraining über das Online-Formular der Webseite",
+ tel:"+49 511 814481 (Geschäftsstelle, Di und Do 8–11 Uhr)",mail:"fussball@psh-bult.de",web:"https://www.psh-bult.de/fussball.html",src:"https://www.psh-bult.de/fussball.html"},
+{n:"Turn-Klubb Hannover – Handball",s:"Handball",plz:"30169",ort:"Hannover",adr:"Geschäftsstelle: Maschstraße 16, 30169 Hannover",a0:9,a1:12,
+ note:"Aktuell gibt es Teams für die Jahrgänge 2014 bis 2017 (männliche E- und D-Jugend). Training in der Otfried-Preußler-Schule, Birkenstraße 12.",
+ train:["Mo 16:00–17:00","Fr 16:00–17:00"],probe:"Probetraining möglich, Anmeldung per E-Mail",tel:"0511 700 350 50 (Geschäftsstelle)",mail:"handball@turn-klubb.de",web:"https://turn-klubb.de/sport/handball/",src:"https://turn-klubb.de/sport/handball/"},
+{n:"Turn-Klubb Hannover – Basketball",s:"Basketball",plz:"30169",ort:"Hannover",adr:"Geschäftsstelle: Maschstraße 16, 30169 Hannover",lv:["Anfänger","Fortgeschritten","Wettkampf"],
+ fee:"Spartenbeitrag 7 € (für Kinder und Erwachsene)",
+ note:"Training für alle Alters- und Leistungsklassen, ganzjährig. Kinder werden laut Webseite erst im Sommer 2027 wieder aufgenommen. Hallen: Am Welfenplatz 20, Birkenstraße 12, Lüerstraße 16 und Bruchmeisterallee 6.",
+ probe:"Auf schriftliche Anfrage mit Name, Geschlecht, Geburtsdatum und evtl. Vorkenntnissen",tel:"0511 700 350 50 (Geschäftsstelle)",mail:"info@tkh-basketball.de",web:"https://turn-klubb.de/sport/basketball/",src:"https://turn-klubb.de/sport/basketball/"},
+{n:"PSH Bult (Postsportverein Hannover) – Basketball",s:"Basketball",plz:"30173",ort:"Hannover",adr:"Bischofsholer Damm 121, 30173 Hannover",lv:["Anfänger","Fortgeschritten"],
+ note:"Breitensport, bei dem der Spaß im Vordergrund steht. Eigener Basketballplatz auf der Vereinsanlage. Mit oder ohne Erfahrung willkommen.",
+ train:["Erwachsene: freitags","Männliche Jugend: montags abends in der List"],probe:"Unverbindliches Probetraining über das Online-Formular der Webseite",
+ tel:"+49 511 814481 (Geschäftsstelle, Di und Do 8–11 Uhr)",mail:"basketball@psh-bult.de",web:"https://www.psh-bult.de/basketball.html",src:"https://www.psh-bult.de/basketball.html"},
+{n:"Hanover Basketball Dragons e.V.",s:"Basketball",plz:"30175",ort:"Hannover",adr:"Kolbergstraße 7, 30175 Hannover",
+ note:"Teams für Damen, Herren und Jugend (U10 bis U18).",probe:"Kostenlos und unverbindlich, Anmeldung über die Webseite",free:true,web:"https://hbdragons.de/probetraining/",src:"https://hbdragons.de/"},
+{n:"PSH Bult (Postsportverein Hannover) – Volleyball",s:"Volleyball",plz:"30173",ort:"Hannover",adr:"Bischofsholer Damm 121, 30173 Hannover (Training in der Rosa Parks Grundschule)",lv:["Anfänger","Fortgeschritten"],
+ note:"Hobbygruppe für Erwachsene als Breitensport. Mit oder ohne Erfahrung willkommen.",train:["Einmal wöchentlich in der Rosa Parks Grundschule"],probe:"Unverbindliches Probetraining",
+ tel:"+49 511 814481 (Geschäftsstelle, Di und Do 8–11 Uhr)",mail:"info@psh-bult.de",web:"https://www.psh-bult.de/volleyball.html",src:"https://www.psh-bult.de/volleyball.html"},
+{n:"GfL Hannover – Hobby Mixed 1",s:"Volleyball",plz:"30655",ort:"Hannover",adr:"Gerhart-Hauptmann-Schule, Hermann-Bahlsen-Allee 3, 30655 Hannover",
+ note:"Hobby-Mixed ohne Spielbetrieb.",train:["Di 19:00–21:00"],web:"https://www.gfl-hannover.de/mannschaften/training.php?m=mixh1",src:"https://www.gfl-hannover.de/mannschaften/training.php?m=mixh1"},
+{n:"Polizei-SV Hannover – Fußball",s:"Fußball",plz:"30625",ort:"Hannover",adr:"An der Breiten Wiese 70, 30625 Hannover",
+ note:"15 Mannschaften von den F-Junioren bis zur Ü50 auf der vereinseigenen Anlage.",
+ train:["Herren: Di und Do 19:00","Herren Ü32, Ü40 und Ü50: Mi 19:00"],probe:"Kostenlos und unverbindlich, für Kinder und Erwachsene",free:true,
+ mail:"info@psv-hannover-fussball.de",web:"https://psv-hannover-fussball.de/probetraining",src:"https://psv-hannover-fussball.de/"},
+{n:"SG Blaues Wunder Hannover",s:"Fußball",plz:"30625",ort:"Hannover",adr:"Sportanlage TuS Kleefeld, Kleestraße 50, 30625 Hannover (Training teils auch beim SV Arminia, Bischofsholer Damm 119, 30173 Hannover)",
+ note:"Herren, Herren Ü32, Ü40 und Ü50, Damen und Jugend.",probe:"Anmeldung über das Online-Formular der Webseite",web:"https://sg-blaues-wunder.de/verein/probetraining/",src:"https://sg-blaues-wunder.de/standort/"},
+{n:"CVJM Hannover – Basketball",s:"Basketball",plz:"30163",ort:"Hannover",adr:"Sporthalle Leibnizschule, Lister Kirchweg 49, 30163 Hannover",
+ note:"Teams in allen Altersklassen, von den unter 10-Jährigen bis zu den Herren.",train:["Trainingszeiten auf Anfrage"],
+ probe:"Wer Spaß am Teamsport hat, ist laut Webseite eingeladen vorbeizuschauen",tel:"0511 368468-0 (CVJM-Geschäftsstelle)",mail:"basketball@cvjm-hannover.de",web:"https://cvjm-hannover.de/basketball/",src:"https://cvjm-hannover.de/basketball/"}
+];
+function km(a,b){const r=x=>x*Math.PI/180,dA=r(b[0]-a[0]),dO=r(b[1]-a[1]);
+  const h=Math.sin(dA/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dO/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+function clubCard(c){
+  const d=c.d<.5?"unter 1 km":c.d.toFixed(1).replace(".",",")+" km",lk=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  const age=c.a0?(c.a1?`${c.a0}–${c.a1} Jahre`:`ab ${c.a0} Jahren`):"";
+  const tags=[c.lv&&c.lv.includes("Anfänger")?'<span class="tag good">Anfänger willkommen</span>':"",c.free?'<span class="tag">Kostenloses Probetraining</span>':"",age?`<span class="tag">${age}</span>`:""].filter(Boolean).join("");
+  const suit=[c.lv?`<span class="ipill">Niveau: ${c.lv.map(esc).join(", ")}</span>`:"",age?`<span class="ipill">Alter: ${age}</span>`:""].filter(Boolean).join("")||'<span class="muted">Keine Angaben zu Niveau und Alter auf der Vereinswebseite</span>';
+  const tn=c.tel?(c.tel.match(/^[+\d][\d\s]*/)||[""])[0].replace(/\s+/g,""):"";
+  const kont=[c.mail?`<div>✉ ${lk("mailto:"+c.mail,c.mail)}</div>`:"",c.tel?`<div>☎ ${tn?`<a href="tel:${esc(tn)}">${esc(c.tel)}</a>`:esc(c.tel)}</div>`:""].join("")||'<span class="muted">Kontakt über die Webseite</span>';
+  const host=c.web?c.web.replace(/^https?:\/\/(www\.)?/,"").replace(/[\/?].*$/,""):"";
+  const act=c.mail?{h:`mailto:${c.mail}?subject=${encodeURIComponent("Anfrage Probetraining")}`,t:"Probetraining anfragen"}:{h:c.web,t:"Zur Webseite des Vereins"};
+  return `<article class="club"><div class="club-h"><h3>${esc(c.n)}</h3><span class="dist">${d}</span></div>
+   <div class="club-m">${esc(c.s)} · ${c.plz} ${esc(c.ort)}</div>
+   <div class="club-t">${tags}</div>
+   <details class="more"><summary>Mehr Infos</summary>
+   <div class="info"><div class="ih">Geeignet für</div><div class="ipills">${suit}</div></div>
+   <div class="info"><div class="ih">Kontakt</div>${kont}</div>
+   ${c.web?`<div class="info"><div class="ih">Webseite</div>${lk(c.web,host)}</div>`:""}
+   <div class="club-a"><a class="btn ghost" href="${esc(act.h)}" target="_blank" rel="noopener">${act.t}</a></div></details></article>`}
+let hits=[];
+$("suche").onsubmit=e=>{e.preventDefault();
+  const plz=$("plz").value.trim(),er=$("plzErr");er.textContent="";
+  if(!/^\d{5}$/.test(plz)){er.textContent="Bitte gib eine fünfstellige Postleitzahl ein.";$("plz").focus();return}
+  if(!PLZ[plz]){er.textContent="Diese Postleitzahl liegt nicht im Demo-Gebiet. Probiere z. B. 30159, 30167 oder 30173.";$("plz").focus();return}
+  const cat=$("cat").value,sp=$("sport").value,radius=+$("radius").value,aV=$("age").value,age=aV?+aV:null,lv=$("level").value;
+  const pool=sp?[sp]:cat?CATS[cat]:null;
+  hits=CLUBS.map(c=>({...c,d:km(PLZ[plz],PLZ[c.plz])}))
+   .filter(c=>(!pool||pool.includes(c.s))&&c.d<=radius&&(!lv||!c.lv||c.lv.includes(lv))&&(age===null||((c.a0==null||age>=c.a0)&&(c.a1==null||age<=c.a1)))).sort((a,b)=>a.d-b.d);
+  const have=CLUBS.some(c=>!pool||pool.includes(c.s));
+  const crit=[sp||cat||"alle Sportarten",`${radius} km um ${plz}`,lv,age?`${age} Jahre`:null].filter(Boolean).join(", ");
+  const box=$("results");box.hidden=false;
+  let h=`<div class="bar"><h2>${hits.length} ${hits.length===1?"Angebot":"Angebote"} gefunden</h2></div><div class="hint">Filter: ${esc(crit)}</div>`;
+  h+=hits.length?hits.map(clubCard).join("")
+   :`<div class="empty">${have?"Keine Treffer. Vergrößere die Entfernung oder wähle „Egal“ beim Niveau.":"Für diese Sportart haben wir noch keine Vereine eingetragen. Aktuell gibt es "+[...new Set(CLUBS.map(c=>c.s))].join(", ")+"."}</div>`;
+  box.innerHTML=h;box.scrollIntoView({behavior:reduce?"auto":"smooth"})};
+
+/* Forum */
+const now=()=>new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+const me=()=>prof.name||"Gast";
+let nid=10,tab="calls",flt="all",cur=null;
+const chats=[
+ {id:"c1",n:"Neu in Hannover",t:"Freizeit",b:true,open:true,msgs:[["Anpfiff-Team","Willkommen! Neu in der Stadt und auf der Suche nach Sport und Leuten? Stell dich kurz vor und schreib, welche Sportart dich interessiert.",now()]]},
+ {id:"c2",n:"Studentengruppe",t:"Freizeit",b:true,open:true,msgs:[["Anpfiff-Team","Willkommen! Hier finden sich Studierende, die gemeinsam Sport machen wollen. Schreibt, welchen Sport ihr sucht und wann ihr Zeit habt.",now()]]}];
+const aufrufe=[
+ {id:"a1",t:"Suche Padel Partner",s:"Padel",ort:"",wann:"",plaetze:1,lv:"Gemischt",txt:"",by:"Anpfiff-Team",neu:false,reacts:[],done:false},
+ {id:"a2",t:"Gemeinsam erstes Fußballtraining",s:"Fußball",ort:"",wann:"",plaetze:3,lv:"Anfänger",txt:"",by:"Anpfiff-Team",neu:false,reacts:[],done:false}];
+$("aS").innerHTML=[...Object.values(CATS).flat(),"Sonstiges"].map(x=>`<option>${esc(x)}</option>`).join("");
+const empty=t=>`<div class="empty">${esc(t)}</div>`;
+
+const whoBtn=n=>`<button type="button" class="who" data-u="${esc(n)}">${esc(n)}</button>`;
+const ag=n=>{const x=pAge(n);return x?`, ${esc(x)}`:""};
+function aufCard(a){const m=me(),mine=a.by===m,r=a.reacts.find(x=>x.n===m),okL=a.reacts.filter(x=>x.st==="ok"),full=a.plaetze&&okL.length>=a.plaetze;
+  const A=(act,n)=>`data-act="${act}" data-a="${a.id}"${n?` data-n="${esc(n)}"`:""}`;
+  const spots=a.plaetze?`${okL.length} von ${a.plaetze} Plätzen belegt${full?" · voll":""}`:`${okL.length} bestätigt`;
+  const lines=mine?a.reacts.map(x=>`<div class="rl">${whoBtn(x.n)}${ag(x.n)} · <span class="resp">${x.st==="ok"?"bestätigt":x.st==="nein"?"abgelehnt":"wartet"}</span>`+
+    `${x.st==="offen"?` <button class="btn ghost sm" type="button" ${A("acc",x.n)}>Annehmen</button><button class="btn ghost sm" type="button" ${A("dec",x.n)}>Ablehnen</button>`:""}${x.st==="ok"?` <button class="link" type="button" ${A("dm",x.n)}>Nachricht</button>`:""}</div>`).join(""):"";
+  let act;
+  if(mine)act=`<button class="btn ghost" type="button" ${A("done")}>${a.done?"Wieder öffnen":"Als erledigt markieren"}</button><button class="link" type="button" ${A("del")}>Löschen</button><button class="link muted" type="button" ${A("sim")}>Demo: Reaktion simulieren</button>`;
+  else if(!r)act=`<button class="btn" type="button" ${A("react")}${full||a.done?" disabled":""}>Ich bin dabei</button>`;
+  else if(r.st==="ok")act=`<span class="tag good">Du bist dabei</span><button class="btn ghost" type="button" ${A("dm",a.by)}>Nachricht schreiben</button>`;
+  else if(r.st==="nein")act=`<span class="resp">Leider nicht berücksichtigt</span>`;
+  else act=`<span class="resp">Anfrage gesendet</span><button class="link" type="button" ${A("unreact")}>Zurückziehen</button>`;
+  return `<article class="card${a.done?" done":""}"><h3>${esc(a.t)}</h3>${a.done?'<span class="tag">Erledigt</span>':a.lv==="Anfänger"?'<span class="tag good">Anfänger</span>':""}
+  <div class="meta">${[a.s,a.ort,a.wann].filter(Boolean).map(esc).join(" · ")} · von ${whoBtn(a.by)}</div>
+  <div class="resp" style="grid-column:1/-1">${spots}</div>
+  ${lines?`<div class="rls">${lines}</div>`:""}
+  <div class="row">${act}</div></article>`}
+
+function chatCard(c){
+  return `<article class="card click chatc" data-open="${c.id}"><h3>${esc(c.n)}</h3><button class="btn ghost" type="button" data-open="${c.id}">Chat beitreten</button></article>`}
+function render(){
+  const isC=tab==="calls",m=me();
+  document.querySelectorAll("#f-list .subtabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===tab));
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.f===flt));
+  $("fLead").textContent=isC?"Offene Chats zu Themen. Lies mit und schreib einfach los, ohne beizutreten.":"Du suchst Mitspieler für ein Ziel, z. B. ein Turnier? Schreib einen Aufruf. Andere reagieren mit „Ich bin dabei“. Trefft euch an der Sportstätte, nicht privat.";
+  $("fab").textContent=isC?"+ Chat":"+ Aufruf";
+  $("fLead").hidden=isC;document.querySelector("#f-list .chips").style.display=isC?"none":"";
+  const hint="Hier ist noch nichts. Wechsle auf „Alle“ oder leg selbst los.";
+  if(isC){const l=chats.filter(c=>flt==="all"||(flt==="beg"&&c.b)||(flt==="mine"&&c.msgs.some(x=>x[0]===m)));
+    $("fItems").innerHTML=l.length?l.map(chatCard).join(""):empty(flt==="all"?"Noch keine Chats. Eröffne den ersten.":hint)}
+  else{const l=aufrufe.filter(a=>flt==="all"||(flt==="beg"&&a.lv==="Anfänger")||(flt==="mine"&&(a.by===m||a.reacts.some(x=>x.n===m)))).sort((x,y)=>(x.done?1:0)-(y.done?1:0));
+    $("fItems").innerHTML=l.length?l.map(aufCard).join(""):empty(flt==="all"?"Noch keine Aufrufe. Schreib den ersten.":hint)}
+}
+document.querySelectorAll("#f-list .subtabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.p;flt="all";render()});
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{flt=c.dataset.f;render()});
+$("fab").onclick=()=>$(tab==="calls"?"dlgCall":"dlgAuf").showModal();
+document.addEventListener("click",e=>{const x=e.target.closest("[data-close]");if(x)x.closest("dialog").close()});
+
+$("fItems").addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]"),o=e.target.closest("[data-open]");
+  if(b){const a=aufrufe.find(x=>x.id===b.dataset.a),n=b.dataset.n,act=b.dataset.act,m=me();
+    if(act==="react"){if(!a.reacts.some(x=>x.n===m)){a.reacts.push({n:m,st:"offen"});toast(`Anfrage gesendet. ${a.by} sieht deine Reaktion.`+(prof.name?"":" Tipp: Trage im Profil deinen Namen ein."))}}
+    else if(act==="unreact"){a.reacts=a.reacts.filter(x=>x.n!==m);toast("Anfrage zurückgezogen.")}
+    else if(act==="acc"||act==="dec"){const r=a.reacts.find(x=>x.n===n);
+      if(r){if(act==="acc"&&a.plaetze&&a.reacts.filter(x=>x.st==="ok").length>=a.plaetze){toast("Alle Plätze sind schon belegt.");return}
+        r.st=act==="acc"?"ok":"nein";toast(act==="acc"?`${n} ist dabei.`:`${n} wurde abgelehnt.`)}}
+    else if(act==="done"){a.done=!a.done}
+    else if(act==="del"){aufrufe.splice(aufrufe.indexOf(a),1);toast("Aufruf gelöscht.")}
+    else if(act==="sim"){const t="Testperson";people[t]=people[t]||{age:"25"};if(!a.reacts.some(x=>x.n===t))a.reacts.push({n:t,st:"offen"});toast("Demo: Eine Testperson hat reagiert.")}
+    else if(act==="dm"){location.hash="profil";setPP("fr");openDM(n);return}
+    render();return}
+  if(o)openChat(o.dataset.open)});
+
+function openChat(id){cur=chats.find(g=>String(g.id)===String(id));$("f-list").hidden=true;$("f-chat").hidden=false;drawChat();scrollTo(0,0)}
+function drawChat(){const g=cur,mem=g.open||g.m.includes(me());
+  $("chatTitle").textContent=g.n;$("chatSub").textContent=g.open?`${g.t} · offener Chat`:`${g.t} · ${g.m.length} ${g.m.length===1?"Mitglied":"Mitglieder"}`;
+  $("msgs").innerHTML=g.msgs.length?g.msgs.map(m=>`<div class="msg${m[0]===me()?" me":""}"><small><button type="button" class="who" data-u="${esc(m[0])}">${esc(m[0])}</button>${m[0]===me()&&prof.neu?" · neu dabei":""} · ${m[2]}</small><p>${esc(m[1])}</p></div>`).join(""):empty("Noch keine Nachrichten. Schreib die erste.");
+  $("msgs").scrollTop=1e6;$("sendForm").style.display=mem?"flex":"none";$("joinBar").style.display=mem?"none":"flex"}
+$("joinBtn").onclick=()=>{cur.m.push(me());toast(`Willkommen in „${cur.n}“!`);drawChat()};
+$("back").onclick=()=>{cur=null;$("f-chat").hidden=true;$("f-list").hidden=false;render()};
+$("sendForm").onsubmit=e=>{e.preventDefault();const t=$("msgIn").value.trim();if(!t||!cur)return;cur.msgs.push([me(),t,now()]);$("msgIn").value="";drawChat()};
+
+$("cA").innerHTML=["Freizeit",...Object.keys(CATS)].map(c=>`<option>${esc(c)}</option>`).join("");
+$("newCall").onsubmit=e=>{e.preventDefault();const n=$("cT").value.trim(),er=$("cErr");er.textContent="";
+  if(n.length<3){er.textContent="Bitte gib dem Chat einen Namen (mindestens 3 Zeichen).";return}
+  if(chats.some(c=>c.n.toLowerCase()===n.toLowerCase())){er.textContent="Diesen Chat gibt es schon. Such ihn in der Liste.";return}
+  const f=$("cF").value.trim(),c={id:"c"+(nid++),n,t:$("cA").value,b:$("cB").checked,open:true,msgs:f?[[me(),f,now()]]:[]};
+  chats.unshift(c);e.target.reset();$("cB").checked=true;$("dlgCall").close();tab="calls";flt="all";render();openChat(c.id)};
+$("newAuf").onsubmit=e=>{e.preventDefault();const t=$("aT").value.trim(),er=$("aErr");er.textContent="";
+  if(t.length<3){er.textContent="Bitte gib deinem Aufruf einen Titel (mindestens 3 Zeichen).";return}
+  const pl=parseInt($("aP").value,10);
+  aufrufe.unshift({id:"a"+(nid++),t,s:$("aS").value,ort:$("aO").value.trim(),wann:$("aW").value.trim(),plaetze:pl>0?Math.min(pl,20):0,lv:$("aL").value,txt:$("aD").value.trim(),by:me(),neu:!!prof.neu,reacts:[],done:false});
+  e.target.reset();$("dlgAuf").close();tab="auf";flt="all";render();toast("Aufruf veröffentlicht. Andere können sich jetzt melden.")};
+addEventListener("hashchange",()=>{if(location.hash==="#forum")render()});
+
+/* Freunde & öffentliche Profile */
+prof.friends=prof.friends||[];
+const people={"Anpfiff-Team":{}},dms={};
+const saveP=()=>{try{localStorage.setItem("anpfiff-profil",JSON.stringify(prof))}catch(x){}};
+const pAge=n=>n===me()?prof.age:(people[n]&&people[n].age)||"";
+function openUser(n){const self=n===me(),a=pAge(n),fr=prof.friends.includes(n);
+  $("uAv").textContent=(String(n).trim().charAt(0)||"?").toUpperCase();$("uN").textContent=n;
+  $("uA").textContent=a?`${a} Jahre`:"";$("uA").hidden=!a;
+  $("uAct").innerHTML=self?'<div class="hint">So sehen andere dein Profil.</div>':`<button class="btn" type="button" data-dm="${esc(n)}">Nachricht schreiben</button><button class="btn ghost" type="button" data-fr="${esc(n)}">${fr?"Aus Freunden entfernen":"Freund hinzufügen"}</button>`;
+  $("dlgUser").showModal()}
+document.addEventListener("click",e=>{const u=e.target.closest("[data-u]");if(u)openUser(u.dataset.u)});
+$("uAct").addEventListener("click",e=>{const d=e.target.closest("[data-dm]"),f=e.target.closest("[data-fr]");
+  if(d){$("dlgUser").close();location.hash="profil";setPP("fr");openDM(d.dataset.dm)}
+  else if(f){const n=f.dataset.fr,i=prof.friends.indexOf(n);if(i>=0)prof.friends.splice(i,1);else prof.friends.push(n);saveP();
+    f.textContent=i>=0?"Freund hinzufügen":"Aus Freunden entfernen";toast(i>=0?`${n} ist nicht mehr in deiner Freundesliste.`:`${n} ist jetzt in deiner Freundesliste.`);drawFriends()}});
+let dmWith=null;
+function setPP(k){document.querySelectorAll("[data-pp]").forEach(b=>b.setAttribute("aria-selected",b.dataset.pp===k));$("pp-me").hidden=k!=="me";$("pp-fr").hidden=k!=="fr";if(k==="fr")drawFriends()}
+function drawFriends(){const names=[...new Set([...prof.friends,...Object.keys(dms)])];
+  $("frList").innerHTML=names.length?names.map(n=>{const a=pAge(n),f=prof.friends.includes(n);
+    return `<div class="prow"><span><button type="button" class="who" data-u="${esc(n)}">${esc(n)}</button>${a?` · ${esc(a)} Jahre`:""}${f?"":' <span class="resp">(kein Freund)</span>'}</span><button class="btn ghost sm" type="button" data-dmopen="${esc(n)}">Nachricht</button></div>`}).join(""):empty("Noch keine Freunde. Tippe im Chat auf einen Namen, um ein Profil zu öffnen und jemanden hinzuzufügen.")}
+function drawDM(){const l=dms[dmWith]||[];
+  $("dmMsgs").innerHTML=l.length?l.map(m=>`<div class="msg${m[0]===me()?" me":""}"><small>${esc(m[0])} · ${m[2]}</small><p>${esc(m[1])}</p></div>`).join(""):empty("Noch keine Nachrichten. Schreib die erste.");$("dmMsgs").scrollTop=1e6}
+function openDM(n){dmWith=n;$("frList").hidden=true;$("dm").hidden=false;$("dmTitle").textContent=n;$("dmTitle").dataset.u=n;drawDM()}
+function backList(){dmWith=null;$("dm").hidden=true;$("frList").hidden=false;drawFriends()}
+document.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>{backList();setPP(b.dataset.pp)});
+$("frList").addEventListener("click",e=>{const b=e.target.closest("[data-dmopen]");if(b)openDM(b.dataset.dmopen)});
+$("dmBack").onclick=backList;
+$("dmForm").onsubmit=e=>{e.preventDefault();const t=$("dmIn").value.trim();if(!t||!dmWith)return;(dms[dmWith]=dms[dmWith]||[]).push([me(),t,now()]);$("dmIn").value="";drawDM()};
+
+fillProf();sum();render();show(location.hash.slice(1));
+</script>
+</body>
+</html>
